@@ -1,0 +1,9 @@
+{
+  "name": "renault-monitor-poc",
+  "version": "1.0.0",
+  "description": "Node.js dependency host for @playwright/mcp server",
+  "private": true,
+  "dependencies": {
+    "@playwright/mcp": "latest"
+  }
+}
