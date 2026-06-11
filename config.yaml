@@ -1,0 +1,262 @@
+# =============================================================================
+#  Renault Brand Monitor — Main Configuration File
+# =============================================================================
+#  Edit this file to point the crawler at any legal, publicly accessible
+#  source.  Sensitive credentials are kept here (local only — this file is
+#  listed in .gitignore and must NEVER be committed to version control).
+#
+#  Quick start
+#  -----------
+#  1. Set `active_profile` to the source you want to crawl.
+#  2. Fill in `username` / `password` inside that profile (if it needs login).
+#  3. Run:  python -m app.main
+#  4. For a fresh login:  python -m app.main --login
+# =============================================================================
+
+
+# ── Active profile ────────────────────────────────────────────────────────────
+# Switch between sources by changing this value.
+# Available profiles: reddit | hackernews | github | pastebin | custom
+active_profile: reddit
+
+
+# ── Brand keywords ────────────────────────────────────────────────────────────
+# Searched in every profile's search box and matched in every crawled page.
+keywords:
+  - renault
+  - rntbci
+  - renault kiger
+  - renault duster
+  - renault triber
+  - renault kwid
+  - renault nissan
+  - renault india
+
+
+# ── Output paths ─────────────────────────────────────────────────────────────
+output:
+  results_file: data/results/renault_mentions.json
+  session_file: data/session/auth.json
+
+
+# ── Browser settings ─────────────────────────────────────────────────────────
+browser:
+  headless: false          # keep false so you can solve CAPTCHAs manually
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  viewport_width: 1280
+  viewport_height: 720
+
+
+# ── Crawl limits ─────────────────────────────────────────────────────────────
+crawl:
+  max_pages: 100            # maximum pages to visit during BFS crawl
+  max_search_pages: 20      # maximum result pages per keyword
+  min_delay_seconds: 1.5    # minimum polite delay between requests
+  max_delay_seconds: 4.0    # maximum polite delay between requests
+  timeout_ms: 30000         # page-load timeout in milliseconds
+  max_retries: 3            # retries on transient network errors
+  enable_search: true       # run the keyword-search phase
+  enable_crawl: true        # run the BFS crawl phase
+
+
+# =============================================================================
+#  Source profiles
+#  Each profile maps to a legal, publicly accessible website.
+#  Fields:
+#    target_url          — start URL for the BFS crawl phase
+#    login_url           — login page URL (empty string = no login)
+#    requires_auth       — true = the agent will attempt login before crawling
+#    username / password — credentials (only used when requires_auth: true)
+#    allowed_domains     — BFS is restricted to these domains
+#    search_url          — where to submit keyword searches (empty = target_url)
+#    search_selector     — CSS selector for the search input box
+#    search_submit_selector — CSS selector for the submit button (empty = Enter)
+#    next_page_selector  — CSS selector for the "next page" control (empty = auto)
+#    username_selector   — CSS selector for the username/email input
+#    password_selector   — CSS selector for the password input
+#    submit_selector     — CSS selector for the login submit button
+#
+#  Advanced search form fields (search_form block):
+#    Each entry under search_form is an extra field filled before submitting.
+#    Supported types:
+#      fill    — text input  (value: the text to type)
+#      check   — checkbox    (value: "true" to tick, "false" to untick)
+#      select  — <select>    (value: the option value to choose)
+#    Leave the list empty ([]) if the site has no advanced search fields.
+# =============================================================================
+profiles:
+
+  # --------------------------------------------------------------------------
+  # Reddit — public search (r/netsec, r/cybersecurity, r/databreaches …)
+  # Login optional: raises rate-limit ceiling; use your personal account.
+  # --------------------------------------------------------------------------
+  reddit:
+    target_url: "Keywords
+Search titles only
+Posted by
+You may enter multiple names here.
+Newer than
+
+dd-mm-yyyy
+Older than
+
+dd-mm-yyyy
+Order by
+Relevance
+Date
+
+Search"
+    login_url: "https://www.reddit.com/login/"
+    requires_auth: true
+    username: "breachforum_01"
+    password: "breachforum_01"
+    allowed_domains:
+      - reddit.com
+      - www.reddit.com
+    search_url: "https://www.reddit.com/search/"
+    search_selector: "input[name='q']"
+    search_submit_selector: ""
+    next_page_selector: "a[aria-label='next page']"
+    username_selector: "input[id='loginUsername']"
+    password_selector: "input[id='loginPassword']"
+    submit_selector: "button[type='submit']"
+    # Advanced search form — Reddit has no extra fields
+    search_form: []
+
+  # --------------------------------------------------------------------------
+  # Hacker News — via Algolia search API (no login required, fully public)
+  # --------------------------------------------------------------------------
+  hackernews:
+    target_url: "https://hn.algolia.com/?q=renault"
+    login_url: ""
+    requires_auth: false
+    username: ""
+    password: ""
+    allowed_domains:
+      - hn.algolia.com
+      - news.ycombinator.com
+    search_url: "https://hn.algolia.com/"
+    search_selector: "input[type='search']"
+    search_submit_selector: ""
+    next_page_selector: "li[class*='Pagination-item--next'] a"
+    username_selector: ""
+    password_selector: ""
+    submit_selector: ""
+    search_form: []
+
+  # --------------------------------------------------------------------------
+  # GitHub public search — repositories, gists, issues, code (no login needed
+  # for public results; login raises the rate limit significantly)
+  # --------------------------------------------------------------------------
+  github:
+    target_url: "https://github.com/search?q=renault&type=repositories"
+    login_url: "https://github.com/login"
+    requires_auth: false           # set true + fill credentials for higher limits
+    username: "breachforum_01"
+    password: "breachforum_01"
+    allowed_domains:
+      - github.com
+      - www.github.com
+    search_url: "https://github.com/search"
+    search_selector: "input[name='q']"
+    search_submit_selector: ""
+    next_page_selector: "a[aria-label='Next Page']"
+    username_selector: "input[id='login_field']"
+    password_selector: "input[id='password']"
+    submit_selector: "input[name='commit']"
+    search_form: []
+
+  # --------------------------------------------------------------------------
+  # Pastebin — public archive search (no login needed)
+  # --------------------------------------------------------------------------
+  pastebin:
+    target_url: "https://pastebin.com/search?q=renault"
+    login_url: ""
+    requires_auth: false
+    username: ""
+    password: ""
+    allowed_domains:
+      - pastebin.com
+    search_url: "https://pastebin.com/search"
+    search_selector: "input[name='q']"
+    search_submit_selector: "button[type='submit']"
+    next_page_selector: "a.btn[rel='next']"
+    username_selector: ""
+    password_selector: ""
+    submit_selector: ""
+    search_form: []
+
+  # --------------------------------------------------------------------------
+  # IntelligenceX — public OSINT search engine (no login needed for basic)
+  # https://intelx.io — searches leaked data indicators, pastes, social media
+  # --------------------------------------------------------------------------
+  intelligencex:
+    target_url: "https://intelx.io/?s=renault"
+    login_url: "https://intelx.io/account?tab=signin"
+    requires_auth: false           # set true + fill to use authenticated quota
+    username: "breachforum_01"
+    password: "breachforum_01"
+    allowed_domains:
+      - intelx.io
+    search_url: "https://intelx.io/"
+    search_selector: "input[placeholder*='Search']"
+    search_submit_selector: "button.search-btn"
+    next_page_selector: ""
+    username_selector: "input[type='email']"
+    password_selector: "input[type='password']"
+    submit_selector: "button[type='submit']"
+    search_form: []
+
+  # --------------------------------------------------------------------------
+  # Custom — fill in your own target (any legal, accessible website)
+  # Selectors below match a standard phpBB / forum-style advanced search form:
+  #   Keywords | Search titles only | Posted by | Newer/Older than | Order by
+  # Update target_url, login_url, allowed_domains, and credentials.
+  # --------------------------------------------------------------------------
+  custom:
+    target_url: "https://example.com"
+    login_url: "https://example.com/login"
+    requires_auth: true
+    username: "breachforum_01"
+    password: "breachforum_01"
+    allowed_domains:
+      - example.com
+    # Search page URL (leave empty to fall back to target_url)
+    search_url: "https://example.com/search"
+    # CSS selector for the main Keywords input
+    search_selector: "input[name='keywords']"
+    # CSS selector for the Search submit button
+    search_submit_selector: "input[type='submit'][value='Search']"
+    # CSS selector for the next-page link
+    next_page_selector: "a[rel='next']"
+    # Login form selectors
+    username_selector: "input[name='username']"
+    password_selector: "input[name='password']"
+    submit_selector: "button[type='submit']"
+
+    # ── Advanced search form fields ──────────────────────────────────────────
+    # Filled in this order before the submit button is clicked.
+    # Remove entries you don't need; add entries for any site-specific fields.
+    search_form:
+      # Tick "Search titles only" checkbox
+      - selector: "input[name='sf'][value='titleonly']"
+        type: check
+        value: "true"
+
+      # "Posted by" — leave value empty to skip author filtering
+      - selector: "input[name='author']"
+        type: fill
+        value: ""
+
+      # "Newer than" — choose a time window or leave empty for all time
+      # Common phpBB values: 0=all, 1=1day, 7=1week, 2=2weeks, 30=1month,
+      #                      90=3months, 180=6months, 365=1year
+      - selector: "select[name='search_time']"
+        type: select
+        value: "0"
+
+      # "Order by" — Relevance or Date
+      # Common phpBB values for sk: r=relevance, t=time, a=author
+      - selector: "select[name='sk']"
+        type: select
+        value: "r"
